@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constructio — job-site calculators</title>
+<meta name="description" content="Stairs, roofs, decks, tiles: job-site calculators for iPhone and Android. No subscription, no ads, works offline.">
+<meta property="og:title" content="Constructio — job-site calculators">
+<meta property="og:description" content="Stairs, roofs, decks, tiles. No subscription, no ads, works offline.">
+<meta property="og:image" content="img/constructio.png">
+<meta name="theme-color" content="#0d3157">
+<link rel="icon" href="img/constructio.png">
+<style>
+*{box-sizing:border-box}
+html{background:#0d3157}
+body{margin:0;color:#fff;font:17px/1.45 -apple-system,"Segoe UI",Roboto,"IBM Plex Sans",sans-serif;
+  background:linear-gradient(160deg,#14508a,#0d3157 55%,#0a2644);
+  background-attachment:fixed;min-height:100vh;
+  padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:44px 44px}
+main{position:relative;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:8px}
+header img{width:88px;height:88px;border-radius:50%;box-shadow:0 10px 28px #0006}
+h1{margin:0;font-size:2rem;letter-spacing:-.01em}
+.slogan{margin:0;color:#cfe0f2;font-size:.98rem}
+.app{background:#ffffff14;border:1px solid #ffffff2b;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.haut{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+.haut img{width:68px;height:68px;border-radius:16px;box-shadow:0 6px 16px #0005;flex:none}
+.haut div{min-width:0}
+h2{margin:0;font-size:1.3rem}
+.sous{margin:2px 0 0;color:#f0a93b;font-weight:600;font-size:.98rem}
+.badges{display:flex;gap:12px;flex-wrap:wrap}
+.badges a{display:block;line-height:0;border-radius:9px}
+.badges a:focus-visible,.haut:focus-visible{outline:3px solid #f0a93b;outline-offset:3px}
+.badges img{height:48px;width:auto;display:block}
+.un .badges a.autre{display:none}
+.un .badges img{height:56px}
+footer{text-align:center;color:#9fb8d2;font-size:.82rem;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="img/constructio.png" alt="">
+    <h1>Constructio</h1>
+    <p class="slogan" data-t="slogan">No subscription · no ads · works offline</p>
+  </header>
+  <div id="apps"></div>
+  <footer data-t="pied">Free to download. One-time purchase for Pro features.</footer>
+</main>
+<script>
+// Une seule page pour tous les réseaux. ?a=escalio (ou #escalio) envoie droit au
+// bon store sur téléphone ; sans paramètre, ou sur ordinateur, la page s'affiche.
+var APPS = [
+  {id:'escalio',   nom:'Escalio',   ios:'6832020840', and:'com.weekom.escalio',   en:'Stair calculator',        fr:"Calcul d'escalier"},
+  {id:'raftio',    nom:'Raftio',    ios:'6832261790', and:'com.weekom.raftio',    en:'Rafter and roof calculator', fr:'Calcul de chevrons et de toiture'},
+  {id:'terrassio', nom:'Terrassio', ios:'6837198762', and:'com.weekom.terrassio', en:'Deck calculator',         fr:'Calcul de terrasse'},
+  {id:'carrelio',  nom:'Carrelio',  ios:'6838515428', and:'com.weekom.carrelio',  en:'Tile calculator',         fr:'Calcul de carrelage'}
+];
+var T = {
+  en:{slogan:'No subscription · no ads · works offline', pied:'Free to download. One-time purchase for Pro features.', ios:'Download on the App Store', and:'Get it on Google Play'},
+  fr:{slogan:'Sans abonnement · sans pub · hors ligne', pied:'Téléchargement gratuit. Achat unique pour les fonctions Pro.', ios:"Télécharger dans l'App Store", and:'Disponible sur Google Play'}
+};
+var ua = navigator.userAgent || '';
+var estIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+var estAndroid = /Android/.test(ua);
+var lang = /^fr/i.test(navigator.language || '') ? 'fr' : 'en';
+function lienIos(a){ return 'https://apps.apple.com/app/id' + a.ios; }
+function lienAnd(a){ return 'https://play.google.com/store/apps/details?id=' + a.and; }
+var voulu = (new URLSearchParams(location.search).get('a') || location.hash.slice(1) || '').toLowerCase();
+var cible = APPS.filter(function(a){ return a.id === voulu; })[0];
+if (cible && (estIos || estAndroid)) location.replace(estIos ? lienIos(cible) : lienAnd(cible));
+document.documentElement.lang = lang;
+document.querySelectorAll('[data-t]').forEach(function(e){ e.textContent = T[lang][e.dataset.t]; });
+if (cible) APPS.sort(function(a, b){ return (b === cible) - (a === cible); });
+document.getElementById('apps').outerHTML = APPS.map(function(a){
+  var principal = estAndroid ? lienAnd(a) : lienIos(a);
+  return '<section class="app' + (estIos || estAndroid ? ' un' : '') + '" id="' + a.id + '">' +
+    '<a class="haut" href="' + principal + '"><img src="img/' + a.id + '.png" alt=""><div><h2>' + a.nom + '</h2><p class="sous">' + a[lang] + '</p></div></a>' +
+    '<div class="badges">' +
+    '<a class="' + (estAndroid ? 'autre' : '') + '" href="' + lienIos(a) + '"><img src="img/apple-' + lang + '.svg" alt="' + T[lang].ios + ' — ' + a.nom + '"></a>' +
+    '<a class="' + (estIos ? 'autre' : '') + '" href="' + lienAnd(a) + '"><img src="img/google-' + lang + '.png" alt="' + T[lang].and + ' — ' + a.nom + '"></a>' +
+    '</div></section>';
+}).join('');
+</script>
+<noscript><p style="text-align:center"><a style="color:#fff" href="https://apps.apple.com/app/id6832020840">Escalio — App Store</a> · <a style="color:#fff" href="https://play.google.com/store/apps/details?id=com.weekom.escalio">Google Play</a></p></noscript>
+</body>
+</html>
