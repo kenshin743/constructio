@@ -70,17 +70,40 @@ function lienIos(a){ return 'https://apps.apple.com/app/id' + a.ios; }
 function lienAnd(a){ return 'https://play.google.com/store/apps/details?id=' + a.and; }
 var voulu = (new URLSearchParams(location.search).get('a') || location.hash.slice(1) || '').toLowerCase();
 var cible = APPS.filter(function(a){ return a.id === voulu; })[0];
-if (cible && (estIos || estAndroid)) location.replace(estIos ? lienIos(cible) : lienAnd(cible));
+// Suivi anonyme (même porte que les apps : aucun identifiant, seulement le jour).
+// ?s=tiktok|youtube|instagram… indique d'où vient le visiteur.
+var source = (new URLSearchParams(location.search).get('s') || 'direct').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32) || 'direct';
+function suivi(app, evenement, store) {
+  try {
+    fetch('https://risqjjuaknojdtnrvqpe.supabase.co/rest/v1/rpc/atelier_event', {
+      method: 'POST', keepalive: true,
+      headers: {'Content-Type': 'application/json', apikey: 'sb_publishable_Ajib203dcWs5aYCbBqNSsw_C4xJt2Vy', Authorization: 'Bearer sb_publishable_Ajib203dcWs5aYCbBqNSsw_C4xJt2Vy'},
+      body: JSON.stringify({p_app: app, p_event: evenement, p_origin: source, p_version: null,
+        p_platform: store || (estIos ? 'ios' : estAndroid ? 'android' : null), p_tablet: null, p_lang: lang, p_pro: null})
+    }).catch(function(){});
+  } catch (e) {}
+}
+if (cible && (estIos || estAndroid)) {
+  suivi(cible.id, 'site_redirige');
+  var but = estIos ? lienIos(cible) : lienAnd(cible);
+  setTimeout(function(){ location.replace(but); }, 250);
+} else {
+  suivi(cible ? cible.id : 'constructio', 'site_visite');
+}
+document.addEventListener('click', function(e) {
+  var l = e.target.closest && e.target.closest('a[data-app]');
+  if (l) suivi(l.dataset.app, 'site_clic', l.dataset.store);
+});
 document.documentElement.lang = lang;
 document.querySelectorAll('[data-t]').forEach(function(e){ e.textContent = T[lang][e.dataset.t]; });
 if (cible) APPS.sort(function(a, b){ return (b === cible) - (a === cible); });
 document.getElementById('apps').outerHTML = APPS.map(function(a){
   var principal = estAndroid ? lienAnd(a) : lienIos(a);
   return '<section class="app' + (estIos || estAndroid ? ' un' : '') + '" id="' + a.id + '">' +
-    '<a class="haut" href="' + principal + '"><img src="img/' + a.id + '.png" alt=""><div><h2>' + a.nom + '</h2><p class="sous">' + a[lang] + '</p></div></a>' +
+    '<a class="haut" data-app="' + a.id + '" data-store="' + (estAndroid ? 'android' : 'ios') + '" href="' + principal + '"><img src="img/' + a.id + '.png" alt=""><div><h2>' + a.nom + '</h2><p class="sous">' + a[lang] + '</p></div></a>' +
     '<div class="badges">' +
-    '<a class="' + (estAndroid ? 'autre' : '') + '" href="' + lienIos(a) + '"><img src="img/apple-' + lang + '.svg" alt="' + T[lang].ios + ' — ' + a.nom + '"></a>' +
-    '<a class="' + (estIos ? 'autre' : '') + '" href="' + lienAnd(a) + '"><img src="img/google-' + lang + '.png" alt="' + T[lang].and + ' — ' + a.nom + '"></a>' +
+    '<a class="' + (estAndroid ? 'autre' : '') + '" data-app="' + a.id + '" data-store="ios" href="' + lienIos(a) + '"><img src="img/apple-' + lang + '.svg" alt="' + T[lang].ios + ' — ' + a.nom + '"></a>' +
+    '<a class="' + (estIos ? 'autre' : '') + '" data-app="' + a.id + '" data-store="android" href="' + lienAnd(a) + '"><img src="img/google-' + lang + '.png" alt="' + T[lang].and + ' — ' + a.nom + '"></a>' +
     '</div></section>';
 }).join('');
 </script>
